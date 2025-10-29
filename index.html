@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Venezzia Dashboard - Gestión de Eventos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .toast {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .sidebar-link {
+            transition: all 0.2s;
+        }
+        
+        .sidebar-link:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .sidebar-link.active {
+            background-color: rgba(59, 130, 246, 0.15);
+            border-left: 4px solid #3b82f6;
+            font-weight: 600;
+        }
+        
+        .dataTables_wrapper .dataTables_length select,
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.5rem;
+        }
+        
+        .fc-event {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-50">
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu-btn" class="lg:hidden fixed top-4 left-4 z-50 bg-blue-600 text-white p-2 rounded-lg shadow-lg">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+    </button>
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <div class="flex h-full">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-white shadow-lg fixed h-full overflow-y-auto z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+            <div class="p-4 lg:p-6 border-b">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-xl lg:text-2xl font-bold text-blue-600">Venezzia</h1>
+                        <p class="text-xs lg:text-sm text-gray-500">Panel Administrativo</p>
+                    </div>
+                    <button id="close-sidebar" class="lg:hidden text-gray-500 hover:text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <nav class="p-4">
+                <a href="#" class="sidebar-link active flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('dashboard')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    Dashboard
+                </a>
+                
+                <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('eventos')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    Registro de Eventos
+                </a>
+                
+                <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('clientes')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    Gestión de Clientes
+                </a>
+                
+                <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('calendario')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    Calendario
+                </a>
+                
+                <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('reportes')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    Reportes Financieros
+                </a>
+                
+                <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('pagos')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                    </svg>
+                    Control de Pagos
+                </a>
+            </nav>
+            
+            <div class="p-4 border-t mt-auto">
+                <button onclick="toggleDarkMode()" class="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                    Modo Oscuro
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="lg:ml-64 flex-1 p-4 lg:p-8 overflow-y-auto pt-16 lg:pt-8">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Dashboard General</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Eventos Totales</p>
+                                <p class="text-3xl font-bold text-blue-600" id="total-eventos">0</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Clientes Activos</p>
+                                <p class="text-3xl font-bold text-green-600" id="total-clientes">0</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-full">
+                                <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Ingresos del Mes</p>
+                                <p class="text-3xl font-bold text-purple-600" id="ingresos-mes">$0</p>
+                            </div>
+                            <div class="bg-purple-100 p-3 rounded-full">
+                                <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Pagos Pendientes</p>
+                                <p class="text-3xl font-bold text-red-600" id="pagos-pendientes">$0</p>
+                            </div>
+                            <div class="bg-red-100 p-3 rounded-full">
+                                <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold mb-4">Próximos Eventos</h3>
+                        <div id="proximos-eventos" class="space-y-3">
+                            <p class="text-gray-500 text-center py-4">No hay eventos próximos</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold mb-4">Resumen Financiero</h3>
+                        <canvas id="dashboard-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Eventos Section -->
+            <section id="eventos-section" class="hidden fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Registro de Eventos</h2>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <h3 class="text-xl font-semibold mb-4">Nuevo Evento</h3>
+                    <form id="evento-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="evento-nombre" class="block text-sm font-medium text-gray-700 mb-2">Nombre del Evento</label>
+                            <input type="text" id="evento-nombre" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div>
+                            <label for="evento-cliente" class="block text-sm font-medium text-gray-700 mb-2">Cliente</label>
+                            <select id="evento-cliente" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                                <option value="">Seleccionar cliente</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="evento-fecha" class="block text-sm font-medium text-gray-700 mb-2">Fecha</label>
+                            <input type="date" id="evento-fecha" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div>
+                            <label for="evento-hora" class="block text-sm font-medium text-gray-700 mb-2">Hora</label>
+                            <input type="time" id="evento-hora" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div>
+                            <label for="evento-lugar" class="block text-sm font-medium text-gray-700 mb-2">Lugar</label>
+                            <input type="text" id="evento-lugar" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div>
+                            <label for="evento-costo" class="block text-sm font-medium text-gray-700 mb-2">Costo Total</label>
+                            <input type="number" id="evento-costo" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div>
+                            <label for="evento-estado" class="block text-sm font-medium text-gray-700 mb-2">Estado del Pago</label>
+                            <select id="evento-estado" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                                <option value="pendiente">Pendiente</option>
+                                <option value="abonado">Abonado</option>
+                                <option value="liquidado">Liquidado</option>
+                            </select>
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                Registrar Evento
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-4">Eventos Registrados</h3>
+                    <div class="overflow-x-auto -mx-4 sm:mx-0">
+                        <table id="eventos-table" class="w-full min-w-full">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Evento</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Cliente</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Fecha</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Lugar</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Costo</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Estado</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="eventos-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Clientes Section -->
+            <section id="clientes-section" class="hidden fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Gestión de Clientes</h2>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <h3 class="text-xl font-semibold mb-4">Nuevo Cliente</h3>
+                    <form id="cliente-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="cliente-nombre" class="block text-sm font-medium text-gray-700 mb-2">Nombre Completo</label>
+                            <input type="text" id="cliente-nombre" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div>
+                            <label for="cliente-telefono" class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                            <input type="tel" id="cliente-telefono" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div>
+                            <label for="cliente-correo" class="block text-sm font-medium text-gray-700 mb-2">Correo Electrónico</label>
+                            <input type="email" id="cliente-correo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div>
+                            <label for="cliente-direccion" class="block text-sm font-medium text-gray-700 mb-2">Dirección</label>
+                            <input type="text" id="cliente-direccion" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                Registrar Cliente
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-4">Clientes Registrados</h3>
+                    <div class="overflow-x-auto -mx-4 sm:mx-0">
+                        <table id="clientes-table" class="w-full min-w-full">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Nombre</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Teléfono</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Correo</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Dirección</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Eventos</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Adeudo</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientes-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendario Section -->
+            <section id="calendario-section" class="hidden fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Calendario de Eventos</h2>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div id="calendar"></div>
+                </div>
+            </section>
+
+            <!-- Reportes Section -->
+            <section id="reportes-section" class="hidden fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Reportes Financieros</h2>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <h3 class="text-xl font-semibold mb-4">Filtros</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label for="reporte-fecha-inicio" class="block text-sm font-medium text-gray-700 mb-2">Fecha Inicio</label>
+                            <input type="date" id="reporte-fecha-inicio" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label for="reporte-fecha-fin" class="block text-sm font-medium text-gray-700 mb-2">Fecha Fin</label>
+                            <input type="date" id="reporte-fecha-fin" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div class="flex items-end">
+                            <button onclick="generarReporte()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors w-full">
+                                Generar Reporte
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <p class="text-gray-500 text-sm mb-2">Total Ingresos</p>
+                        <p class="text-3xl font-bold text-green-600" id="reporte-ingresos">$0.00</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <p class="text-gray-500 text-sm mb-2">Total Egresos</p>
+                        <p class="text-3xl font-bold text-red-600" id="reporte-egresos">$0.00</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <p class="text-gray-500 text-sm mb-2">Balance</p>
+                        <p class="text-3xl font-bold text-blue-600" id="reporte-balance">$0.00</p>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-4">Gráfica de Ingresos vs Egresos</h3>
+                    <canvas id="reportes-chart"></canvas>
+                </div>
+            </section>
+
+            <!-- Pagos Section -->
+            <section id="pagos-section" class="hidden fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Control de Pagos y Abonos</h2>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                    <h3 class="text-xl font-semibold mb-4">Registrar Abono</h3>
+                    <form id="abono-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="abono-evento" class="block text-sm font-medium text-gray-700 mb-2">Evento</label>
+                            <select id="abono-evento" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                                <option value="">Seleccionar evento</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="abono-monto" class="block text-sm font-medium text-gray-700 mb-2">Monto del Abono</label>
+                            <input type="number" id="abono-monto" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div>
+                            <label for="abono-metodo" class="block text-sm font-medium text-gray-700 mb-2">Método de Pago</label>
+                            <select id="abono-metodo" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                                <option value="efectivo">Efectivo</option>
+                                <option value="transferencia">Transferencia</option>
+                                <option value="tarjeta">Tarjeta</option>
+                                <option value="cheque">Cheque</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="abono-fecha" class="block text-sm font-medium text-gray-700 mb-2">Fecha del Abono</label>
+                            <input type="date" id="abono-fecha" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                Registrar Abono
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-xl font-semibold mb-4">Estado de Pagos por Evento</h3>
+                    <div id="pagos-list" class="space-y-4">
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        let eventos = [];
+        let clientes = [];
+        let abonos = [];
+        let calendar;
+        let eventosTable;
+        let clientesTable;
+        let dashboardChart;
+        let reportesChart;
+
+        function initApp() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('evento-fecha').value = today;
+            document.getElementById('abono-fecha').value = today;
+            
+            loadData();
+            initCalendar();
+            initCharts();
+            updateDashboard();
+            initMobileMenu();
+            
+            document.getElementById('evento-form').addEventListener('submit', handleEventoSubmit);
+            document.getElementById('cliente-form').addEventListener('submit', handleClienteSubmit);
+            document.getElementById('abono-form').addEventListener('submit', handleAbonoSubmit);
+        }
+
+        
+        function initMobileMenu() {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const closeSidebarBtn = document.getElementById('close-sidebar');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            
+            function openSidebar() {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+            
+            function closeSidebar() {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+            
+            mobileMenuBtn.addEventListener('click', openSidebar);
+            closeSidebarBtn.addEventListener('click', closeSidebar);
+            overlay.addEventListener('click', closeSidebar);
+            
+            // Close sidebar when clicking on navigation links on mobile
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 1024) {
+                        closeSidebar();
+                    }
+                });
+            });
+        }
+        function loadData() {
+            const savedEventos = localStorage.getItem('eventos');
+            const savedClientes = localStorage.getItem('clientes');
+            const savedAbonos = localStorage.getItem('abonos');
+            
+            if (savedEventos) eventos = JSON.parse(savedEventos);
+            if (savedClientes) clientes = JSON.parse(savedClientes);
+            if (savedAbonos) abonos = JSON.parse(savedAbonos);
+            
+            updateClienteSelects();
+            updateEventoSelects();
+            renderEventosTable();
+            renderClientesTable();
+            renderPagosList();
+        }
+
+        function saveData() {
+            localStorage.setItem('eventos', JSON.stringify(eventos));
+            localStorage.setItem('clientes', JSON.stringify(clientes));
+            localStorage.setItem('abonos', JSON.stringify(abonos));
+        }
+
+        function showSection(sectionName) {
+            document.querySelectorAll('main > section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            document.getElementById(`${sectionName}-section`).classList.remove('hidden');
+            event.target.closest('.sidebar-link').classList.add('active');
+            
+            if (sectionName === 'calendario' && calendar) {
+                calendar.render();
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast bg-${type === 'success' ? 'green' : 'red'}-500 text-white px-6 py-3 rounded-lg shadow-lg`;
+            toast.textContent = message;
+            
+            document.getElementById('toast-container').appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        function handleEventoSubmit(e) {
+            e.preventDefault();
+            
+            const evento = {
+                id: Date.now(),
+                nombre: document.getElementById('evento-nombre').value,
+                clienteId: parseInt(document.getElementById('evento-cliente').value),
+                fecha: document.getElementById('evento-fecha').value,
+                hora: document.getElementById('evento-hora').value,
+                lugar: document.getElementById('evento-lugar').value,
+                costo: parseFloat(document.getElementById('evento-costo').value),
+                estado: document.getElementById('evento-estado').value
+            };
+            
+            eventos.push(evento);
+            saveData();
+            
+            e.target.reset();
+            renderEventosTable();
+            updateDashboard();
+            updateEventoSelects();
+            
+            if (calendar) {
+                calendar.addEvent({
+                    id: evento.id,
+                    title: evento.nombre,
+                    start: `${evento.fecha}T${evento.hora}`,
+                    backgroundColor: getEventColor(evento.estado)
+                });
+            }
+            
+            showToast('Evento registrado exitosamente');
+        }
+
+        function handleClienteSubmit(e) {
+            e.preventDefault();
+            
+            const cliente = {
+                id: Date.now(),
+                nombre: document.getElementById('cliente-nombre').value,
+                telefono: document.getElementById('cliente-telefono').value,
+                correo: document.getElementById('cliente-correo').value,
+                direccion: document.getElementById('cliente-direccion').value
+            };
+            
+            clientes.push(cliente);
+            saveData();
+            
+            e.target.reset();
+            renderClientesTable();
+            updateClienteSelects();
+            updateDashboard();
+            
+            showToast('Cliente registrado exitosamente');
+        }
+
+        function handleAbonoSubmit(e) {
+            e.preventDefault();
+            
+            const eventoId = parseInt(document.getElementById('abono-evento').value);
+            const monto = parseFloat(document.getElementById('abono-monto').value);
+            const evento = eventos.find(e => e.id === eventoId);
+            
+            if (!evento) return;
+            
+            const totalAbonado = abonos
+                .filter(a => a.eventoId === eventoId)
+                .reduce((sum, a) => sum + a.monto, 0);
+            
+            if (totalAbonado + monto > evento.costo) {
+                showToast('El monto excede el costo total del evento', 'error');
+                return;
+            }
+            
+            const abono = {
+                id: Date.now(),
+                eventoId: eventoId,
+                monto: monto,
+                metodo: document.getElementById('abono-metodo').value,
+                fecha: document.getElementById('abono-fecha').value,
+                folio: `ABN-${Date.now()}`
+            };
+            
+            abonos.push(abono);
+            
+            const nuevoTotal = totalAbonado + monto;
+            if (nuevoTotal >= evento.costo) {
+                evento.estado = 'liquidado';
+            } else if (nuevoTotal > 0) {
+                evento.estado = 'abonado';
+            }
+            
+            saveData();
+            
+            e.target.reset();
+            renderPagosList();
+            renderEventosTable();
+            updateDashboard();
+            
+            showToast('Abono registrado exitosamente');
+        }
+
+        function updateClienteSelects() {
+            const selects = [
+                document.getElementById('evento-cliente')
+            ];
+            
+            selects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">Seleccionar cliente</option>';
+                
+                clientes.forEach(cliente => {
+                    const option = document.createElement('option');
+                    option.value = cliente.id;
+                    option.textContent = cliente.nombre;
+                    select.appendChild(option);
+                });
+                
+                select.value = currentValue;
+            });
+        }
+
+        function updateEventoSelects() {
+            const select = document.getElementById('abono-evento');
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">Seleccionar evento</option>';
+            
+            eventos.filter(e => e.estado !== 'liquidado').forEach(evento => {
+                const cliente = clientes.find(c => c.id === evento.clienteId);
+                const option = document.createElement('option');
+                option.value = evento.id;
+                option.textContent = `${evento.nombre} - ${cliente ? cliente.nombre : 'Sin cliente'}`;
+                select.appendChild(option);
+            });
+            
+            select.value = currentValue;
+        }
+
+        function renderEventosTable() {
+            const tbody = document.getElementById('eventos-tbody');
+            tbody.innerHTML = '';
+            
+            if (eventosTable) {
+                eventosTable.destroy();
+            }
+            
+            eventos.forEach(evento => {
+                const cliente = clientes.find(c => c.id === evento.clienteId);
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                
+                const estadoColors = {
+                    'pendiente': 'bg-red-100 text-red-800',
+                    'abonado': 'bg-yellow-100 text-yellow-800',
+                    'liquidado': 'bg-green-100 text-green-800'
+                };
+                
+                row.innerHTML = `
+                    <td class="px-4 py-3">${evento.nombre}</td>
+                    <td class="px-4 py-3">${cliente ? cliente.nombre : 'N/A'}</td>
+                    <td class="px-4 py-3">${evento.fecha} ${evento.hora}</td>
+                    <td class="px-4 py-3">${evento.lugar}</td>
+                    <td class="px-4 py-3">$${evento.costo.toFixed(2)}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-1 rounded-full text-xs font-semibold ${estadoColors[evento.estado]}">
+                            ${evento.estado.charAt(0).toUpperCase() + evento.estado.slice(1)}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <button onclick="editarEvento(${evento.id})" class="text-blue-600 hover:text-blue-800 mr-2">Editar</button>
+                        <button onclick="eliminarEvento(${evento.id})" class="text-red-600 hover:text-red-800">Eliminar</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            eventosTable = $('#eventos-table').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
+                },
+                pageLength: 10
+            });
+        }
+
+        function renderClientesTable() {
+            const tbody = document.getElementById('clientes-tbody');
+            tbody.innerHTML = '';
+            
+            if (clientesTable) {
+                clientesTable.destroy();
+            }
+            
+            clientes.forEach(cliente => {
+                const eventosCliente = eventos.filter(e => e.clienteId === cliente.id);
+                const adeudo = eventosCliente.reduce((sum, evento) => {
+                    const totalAbonado = abonos
+                        .filter(a => a.eventoId === evento.id)
+                        .reduce((s, a) => s + a.monto, 0);
+                    return sum + (evento.costo - totalAbonado);
+                }, 0);
+                
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-3">${cliente.nombre}</td>
+                    <td class="px-4 py-3">${cliente.telefono}</td>
+                    <td class="px-4 py-3">${cliente.correo}</td>
+                    <td class="px-4 py-3">${cliente.direccion}</td>
+                    <td class="px-4 py-3">${eventosCliente.length}</td>
+                    <td class="px-4 py-3 ${adeudo > 0 ? 'text-red-600 font-semibold' : 'text-green-600'}">
+                        $${adeudo.toFixed(2)}
+                    </td>
+                    <td class="px-4 py-3">
+                        <button onclick="editarCliente(${cliente.id})" class="text-blue-600 hover:text-blue-800 mr-2">Editar</button>
+                        <button onclick="eliminarCliente(${cliente.id})" class="text-red-600 hover:text-red-800">Eliminar</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            clientesTable = $('#clientes-table').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
+                },
+                pageLength: 10
+            });
+        }
+
+        function renderPagosList() {
+            const container = document.getElementById('pagos-list');
+            container.innerHTML = '';
+            
+            if (eventos.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">No hay eventos registrados</p>';
+                return;
+            }
+            
+            eventos.forEach(evento => {
+                const cliente = clientes.find(c => c.id === evento.clienteId);
+                const eventAbonos = abonos.filter(a => a.eventoId === evento.id);
+                const totalAbonado = eventAbonos.reduce((sum, a) => sum + a.monto, 0);
+                const saldoPendiente = evento.costo - totalAbonado;
+                
+                const card = document.createElement('div');
+                card.className = 'border rounded-lg p-4';
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h4 class="font-semibold text-lg">${evento.nombre}</h4>
+                            <p class="text-sm text-gray-600">${cliente ? cliente.nombre : 'Sin cliente'} - ${evento.fecha}</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                            evento.estado === 'liquidado' ? 'bg-green-100 text-green-800' :
+                            evento.estado === 'abonado' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-red-100 text-red-800'
+                        }">
+                            ${evento.estado.charAt(0).toUpperCase() + evento.estado.slice(1)}
+                        </span>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4 mb-3 p-3 bg-gray-50 rounded">
+                        <div>
+                            <p class="text-xs text-gray-600">Costo Total</p>
+                            <p class="font-semibold">$${evento.costo.toFixed(2)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-600">Total Abonado</p>
+                            <p class="font-semibold text-green-600">$${totalAbonado.toFixed(2)}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-600">Saldo Pendiente</p>
+                            <p class="font-semibold text-red-600">$${saldoPendiente.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    
+                    ${eventAbonos.length > 0 ? `
+                        <div class="mt-3">
+                            <p class="text-sm font-semibold mb-2">Historial de Abonos:</p>
+                            <div class="space-y-2">
+                                ${eventAbonos.map(abono => `
+                                    <div class="flex justify-between items-center text-sm p-2 bg-blue-50 rounded">
+                                        <div>
+                                            <span class="font-medium">$${abono.monto.toFixed(2)}</span>
+                                            <span class="text-gray-600 ml-2">${abono.metodo}</span>
+                                            <span class="text-gray-500 ml-2">${abono.fecha}</span>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Folio: ${abono.folio}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : '<p class="text-sm text-gray-500 italic">Sin abonos registrados</p>'}
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function editarEvento(id) {
+            const evento = eventos.find(e => e.id === id);
+            if (!evento) return;
+            
+            document.getElementById('evento-nombre').value = evento.nombre;
+            document.getElementById('evento-cliente').value = evento.clienteId;
+            document.getElementById('evento-fecha').value = evento.fecha;
+            document.getElementById('evento-hora').value = evento.hora;
+            document.getElementById('evento-lugar').value = evento.lugar;
+            document.getElementById('evento-costo').value = evento.costo;
+            document.getElementById('evento-estado').value = evento.estado;
+            
+            eliminarEvento(id);
+            showSection('eventos');
+            showToast('Evento cargado para edición', 'success');
+        }
+
+        function eliminarEvento(id) {
+            eventos = eventos.filter(e => e.id !== id);
+            abonos = abonos.filter(a => a.eventoId !== id);
+            saveData();
+            renderEventosTable();
+            updateDashboard();
+            updateEventoSelects();
+            
+            if (calendar) {
+                const event = calendar.getEventById(id);
+                if (event) event.remove();
+            }
+            
+            showToast('Evento eliminado exitosamente');
+        }
+
+        function editarCliente(id) {
+            const cliente = clientes.find(c => c.id === id);
+            if (!cliente) return;
+            
+            document.getElementById('cliente-nombre').value = cliente.nombre;
+            document.getElementById('cliente-telefono').value = cliente.telefono;
+            document.getElementById('cliente-correo').value = cliente.correo;
+            document.getElementById('cliente-direccion').value = cliente.direccion;
+            
+            eliminarCliente(id);
+            showSection('clientes');
+            showToast('Cliente cargado para edición', 'success');
+        }
+
+        function eliminarCliente(id) {
+            const tieneEventos = eventos.some(e => e.clienteId === id);
+            if (tieneEventos) {
+                showToast('No se puede eliminar un cliente con eventos asociados', 'error');
+                return;
+            }
+            
+            clientes = clientes.filter(c => c.id !== id);
+            saveData();
+            renderClientesTable();
+            updateClienteSelects();
+            updateDashboard();
+            
+            showToast('Cliente eliminado exitosamente');
+        }
+
+        function updateDashboard() {
+            document.getElementById('total-eventos').textContent = eventos.length;
+            document.getElementById('total-clientes').textContent = clientes.length;
+            
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            
+            const ingresosMes = eventos
+                .filter(e => {
+                    const fecha = new Date(e.fecha);
+                    return fecha.getMonth() === currentMonth && fecha.getFullYear() === currentYear;
+                })
+                .reduce((sum, e) => {
+                    const totalAbonado = abonos
+                        .filter(a => a.eventoId === e.id)
+                        .reduce((s, a) => s + a.monto, 0);
+                    return sum + totalAbonado;
+                }, 0);
+            
+            document.getElementById('ingresos-mes').textContent = `$${ingresosMes.toFixed(2)}`;
+            
+            const pagosPendientes = eventos.reduce((sum, evento) => {
+                const totalAbonado = abonos
+                    .filter(a => a.eventoId === evento.id)
+                    .reduce((s, a) => s + a.monto, 0);
+                return sum + (evento.costo - totalAbonado);
+            }, 0);
+            
+            document.getElementById('pagos-pendientes').textContent = `$${pagosPendientes.toFixed(2)}`;
+            
+            const proximosEventosContainer = document.getElementById('proximos-eventos');
+            const proximosEventos = eventos
+                .filter(e => new Date(e.fecha) >= now)
+                .sort((a, b) => new Date(a.fecha) - new Date(b.fecha))
+                .slice(0, 5);
+            
+            if (proximosEventos.length === 0) {
+                proximosEventosContainer.innerHTML = '<p class="text-gray-500 text-center py-4">No hay eventos próximos</p>';
+            } else {
+                proximosEventosContainer.innerHTML = proximosEventos.map(evento => {
+                    const cliente = clientes.find(c => c.id === evento.clienteId);
+                    return `
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-semibold">${evento.nombre}</p>
+                                <p class="text-sm text-gray-600">${cliente ? cliente.nombre : 'Sin cliente'}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium">${evento.fecha}</p>
+                                <p class="text-xs text-gray-500">${evento.hora}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            if (dashboardChart) {
+                const totalIngresos = eventos.reduce((sum, e) => {
+                    const totalAbonado = abonos
+                        .filter(a => a.eventoId === e.id)
+                        .reduce((s, a) => s + a.monto, 0);
+                    return sum + totalAbonado;
+                }, 0);
+                
+                dashboardChart.data.datasets[0].data = [totalIngresos, pagosPendientes];
+                dashboardChart.update();
+            }
+        }
+
+        function initCalendar() {
+            const calendarEl = document.getElementById('calendar');
+            
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'es',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: eventos.map(evento => ({
+                    id: evento.id,
+                    title: evento.nombre,
+                    start: `${evento.fecha}T${evento.hora}`,
+                    backgroundColor: getEventColor(evento.estado)
+                })),
+                eventClick: function(info) {
+                    const evento = eventos.find(e => e.id == info.event.id);
+                    if (evento) {
+                        const cliente = clientes.find(c => c.id === evento.clienteId);
+                        const totalAbonado = abonos
+                            .filter(a => a.eventoId === evento.id)
+                            .reduce((sum, a) => sum + a.monto, 0);
+                        
+                        const modal = document.createElement('div');
+                        modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                        modal.innerHTML = `
+                            <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+                                <h3 class="text-xl font-bold mb-4">${evento.nombre}</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><span class="font-semibold">Cliente:</span> ${cliente ? cliente.nombre : 'N/A'}</p>
+                                    <p><span class="font-semibold">Fecha:</span> ${evento.fecha}</p>
+                                    <p><span class="font-semibold">Hora:</span> ${evento.hora}</p>
+                                    <p><span class="font-semibold">Lugar:</span> ${evento.lugar}</p>
+                                    <p><span class="font-semibold">Costo:</span> $${evento.costo.toFixed(2)}</p>
+                                    <p><span class="font-semibold">Abonado:</span> $${totalAbonado.toFixed(2)}</p>
+                                    <p><span class="font-semibold">Pendiente:</span> $${(evento.costo - totalAbonado).toFixed(2)}</p>
+                                    <p><span class="font-semibold">Estado:</span> ${evento.estado}</p>
+                                </div>
+                                <button onclick="this.closest('.fixed').remove()" class="mt-4 w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                    Cerrar
+                                </button>
+                            </div>
+                        `;
+                        document.body.appendChild(modal);
+                    }
+                }
+            });
+        }
+
+        function getEventColor(estado) {
+            const colors = {
+                'pendiente': '#ef4444',
+                'abonado': '#eab308',
+                'liquidado': '#22c55e'
+            };
+            return colors[estado] || '#3b82f6';
+        }
+
+        function initCharts() {
+            const dashboardCtx = document.getElementById('dashboard-chart').getContext('2d');
+            dashboardChart = new Chart(dashboardCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Ingresos', 'Pendientes'],
+                    datasets: [{
+                        data: [0, 0],
+                        backgroundColor: ['#22c55e', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            const reportesCtx = document.getElementById('reportes-chart').getContext('2d');
+            reportesChart = new Chart(reportesCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Ingresos',
+                        data: [],
+                        backgroundColor: '#22c55e'
+                    }, {
+                        label: 'Egresos',
+                        data: [],
+                        backgroundColor: '#ef4444'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function generarReporte() {
+            const fechaInicio = document.getElementById('reporte-fecha-inicio').value;
+            const fechaFin = document.getElementById('reporte-fecha-fin').value;
+            
+            if (!fechaInicio || !fechaFin) {
+                showToast('Por favor selecciona ambas fechas', 'error');
+                return;
+            }
+            
+            const eventosFiltrados = eventos.filter(e => {
+                return e.fecha >= fechaInicio && e.fecha <= fechaFin;
+            });
+            
+            const ingresos = eventosFiltrados.reduce((sum, e) => {
+                const totalAbonado = abonos
+                    .filter(a => a.eventoId === e.id && a.fecha >= fechaInicio && a.fecha <= fechaFin)
+                    .reduce((s, a) => s + a.monto, 0);
+                return sum + totalAbonado;
+            }, 0);
+            
+            const egresos = 0;
+            const balance = ingresos - egresos;
+            
+            document.getElementById('reporte-ingresos').textContent = `$${ingresos.toFixed(2)}`;
+            document.getElementById('reporte-egresos').textContent = `$${egresos.toFixed(2)}`;
+            document.getElementById('reporte-balance').textContent = `$${balance.toFixed(2)}`;
+            
+            const mesesLabels = [];
+            const ingresosData = [];
+            const egresosData = [];
+            
+            const inicio = new Date(fechaInicio);
+            const fin = new Date(fechaFin);
+            
+            for (let d = new Date(inicio); d <= fin; d.setMonth(d.getMonth() + 1)) {
+                const mes = d.toLocaleDateString('es', { month: 'short', year: 'numeric' });
+                mesesLabels.push(mes);
+                
+                const mesIngresos = eventosFiltrados
+                    .filter(e => {
+                        const fecha = new Date(e.fecha);
+                        return fecha.getMonth() === d.getMonth() && fecha.getFullYear() === d.getFullYear();
+                    })
+                    .reduce((sum, e) => {
+                        const totalAbonado = abonos
+                            .filter(a => a.eventoId === e.id)
+                            .reduce((s, a) => s + a.monto, 0);
+                        return sum + totalAbonado;
+                    }, 0);
+                
+                ingresosData.push(mesIngresos);
+                egresosData.push(0);
+            }
+            
+            reportesChart.data.labels = mesesLabels;
+            reportesChart.data.datasets[0].data = ingresosData;
+            reportesChart.data.datasets[1].data = egresosData;
+            reportesChart.update();
+            
+            showToast('Reporte generado exitosamente');
+        }
+
+        function toggleDarkMode() {
+            showToast('Modo oscuro próximamente disponible', 'success');
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9960f427c77607a3',t:'MTc2MTcyMjg4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
