@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         body {
             box-sizing: border-box;
@@ -103,6 +104,13 @@
                     Dashboard
                 </a>
                 
+                <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('clientes')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    Gestión de Clientes
+                </a>
+
                 <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('eventos')">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
@@ -110,18 +118,19 @@
                     Registro de Eventos
                 </a>
                 
-                <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('clientes')">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                    </svg>
-                    Gestión de Clientes
-                </a>
                 
                 <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('calendario')">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                     </svg>
                     Calendario
+                </a>
+                
+                <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('pagos')">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                    </svg>
+                    Control de Pagos
                 </a>
                 
                 <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('reportes')">
@@ -131,12 +140,6 @@
                     Reportes Financieros
                 </a>
                 
-                <a href="#" class="sidebar-link flex items-center gap-3 p-3 rounded-lg mb-2" onclick="showSection('pagos')">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
-                    </svg>
-                    Control de Pagos
-                </a>
             </nav>
             
             <div class="p-4 border-t mt-auto">
@@ -277,9 +280,14 @@
                         </div>
                         
                         <div class="md:col-span-2">
-                            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                                Registrar Evento
-                            </button>
+                            <div class="flex gap-2">
+                                <button id="evento-submit-btn" type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                    Registrar Evento
+                                </button>
+                                <button id="evento-cancel-btn" type="button" onclick="cancelEditarEvento()" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hidden">
+                                    Cancelar
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -334,9 +342,14 @@
                         </div>
                         
                         <div class="md:col-span-2">
-                            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                                Registrar Cliente
-                            </button>
+                                <div class="flex gap-2">
+                                    <button id="cliente-submit-btn" type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                        Registrar Cliente
+                                    </button>
+                                    <button id="cliente-cancel-btn" type="button" onclick="cancelEditarCliente()" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hidden">
+                                        Cancelar
+                                    </button>
+                                </div>
                         </div>
                     </form>
                 </div>
@@ -478,18 +491,47 @@
         let eventos = [];
         let clientes = [];
         let abonos = [];
+        let editingEventoId = null;
+        let editingClienteId = null;
         let calendar;
         let eventosTable;
         let clientesTable;
         let dashboardChart;
         let reportesChart;
 
-        function initApp() {
+        // ===== Google Sheets integration (client-side) =====
+        // Replace the endpoint with your Google Apps Script Web App URL
+        const GS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwyFJBonR3dsuEgyjNByri-cDZoX31aUKHTCBJyWs8tzfe_XYoIKjLkfKlr8TbnKLNFIg/exec';
+
+        async function gsRequest(action, sheet, payload = null) {
+            try {
+                // use application/x-www-form-urlencoded to avoid preflight OPTIONS
+                const body = new URLSearchParams();
+                body.append('action', action);
+                if (sheet) body.append('sheet', sheet);
+                if (payload !== null) body.append('payload', typeof payload === 'string' ? payload : JSON.stringify(payload));
+
+                const res = await fetch(GS_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                    body
+                });
+
+                const text = await res.text();
+                try { return JSON.parse(text); } catch (e) { return { ok: false, error: 'invalid_json_response', raw: text }; }
+            } catch (err) {
+                console.error('Google Sheets request failed', err);
+                throw err;
+            }
+        }
+
+
+        async function initApp() {
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('evento-fecha').value = today;
             document.getElementById('abono-fecha').value = today;
             
-            loadData();
+            await loadData();
             initCalendar();
             initCharts();
             updateDashboard();
@@ -532,15 +574,38 @@
                 });
             });
         }
-        function loadData() {
+        async function loadData() {
+            // Try loading from Google Sheets first; fallback to localStorage
+            try {
+                const [evRes, clRes, abRes] = await Promise.all([
+                    gsRequest('get', 'eventos'),
+                    gsRequest('get', 'clientes'),
+                    gsRequest('get', 'abonos')
+                ]);
+
+                if (evRes && Array.isArray(evRes.data)) eventos = evRes.data;
+                if (clRes && Array.isArray(clRes.data)) clientes = clRes.data;
+                if (abRes && Array.isArray(abRes.data)) abonos = abRes.data;
+
+                updateClienteSelects();
+                updateEventoSelects();
+                renderEventosTable();
+                renderClientesTable();
+                renderPagosList();
+                return;
+            } catch (err) {
+                console.warn('Google Sheets load failed, falling back to localStorage', err);
+            }
+
+            // Fallback: localStorage
             const savedEventos = localStorage.getItem('eventos');
             const savedClientes = localStorage.getItem('clientes');
             const savedAbonos = localStorage.getItem('abonos');
-            
+
             if (savedEventos) eventos = JSON.parse(savedEventos);
             if (savedClientes) clientes = JSON.parse(savedClientes);
             if (savedAbonos) abonos = JSON.parse(savedAbonos);
-            
+
             updateClienteSelects();
             updateEventoSelects();
             renderEventosTable();
@@ -548,7 +613,24 @@
             renderPagosList();
         }
 
-        function saveData() {
+        async function saveData() {
+            // Try saving to Google Sheets; always keep a localStorage backup
+            try {
+                await Promise.all([
+                    gsRequest('set', 'eventos', eventos),
+                    gsRequest('set', 'clientes', clientes),
+                    gsRequest('set', 'abonos', abonos)
+                ]);
+                // mirror to localStorage as backup
+                localStorage.setItem('eventos', JSON.stringify(eventos));
+                localStorage.setItem('clientes', JSON.stringify(clientes));
+                localStorage.setItem('abonos', JSON.stringify(abonos));
+                return;
+            } catch (err) {
+                console.warn('Google Sheets save failed, saving to localStorage', err);
+            }
+
+            // Fallback: localStorage
             localStorage.setItem('eventos', JSON.stringify(eventos));
             localStorage.setItem('clientes', JSON.stringify(clientes));
             localStorage.setItem('abonos', JSON.stringify(abonos));
@@ -585,26 +667,69 @@
 
         function handleEventoSubmit(e) {
             e.preventDefault();
-            
+            const nombre = document.getElementById('evento-nombre').value;
+            const clienteId = parseInt(document.getElementById('evento-cliente').value);
+            const fecha = document.getElementById('evento-fecha').value;
+            const hora = document.getElementById('evento-hora').value;
+            const lugar = document.getElementById('evento-lugar').value;
+            const costo = parseFloat(document.getElementById('evento-costo').value);
+            const estado = document.getElementById('evento-estado').value;
+
+            if (editingEventoId) {
+                // update existing
+                const idx = eventos.findIndex(ev => ev.id === editingEventoId);
+                if (idx !== -1) {
+                    eventos[idx].nombre = nombre;
+                    eventos[idx].clienteId = clienteId;
+                    eventos[idx].fecha = fecha;
+                    eventos[idx].hora = hora;
+                    eventos[idx].lugar = lugar;
+                    eventos[idx].costo = costo;
+                    eventos[idx].estado = estado;
+
+                    // update calendar event if present
+                    if (calendar) {
+                        const calEvent = calendar.getEventById(String(editingEventoId)) || calendar.getEventById(editingEventoId);
+                        if (calEvent) {
+                            calEvent.setProp('title', nombre);
+                            calEvent.setStart(`${fecha}T${hora}`);
+                            calEvent.setProp('backgroundColor', getEventColor(estado));
+                        }
+                    }
+
+                    saveData();
+                    renderEventosTable();
+                    updateDashboard();
+                    updateEventoSelects();
+                    showToast('Evento actualizado exitosamente');
+                }
+                editingEventoId = null;
+                document.getElementById('evento-submit-btn').textContent = 'Registrar Evento';
+                document.getElementById('evento-cancel-btn').classList.add('hidden');
+                e.target.reset();
+                return;
+            }
+
+            // create new
             const evento = {
                 id: Date.now(),
-                nombre: document.getElementById('evento-nombre').value,
-                clienteId: parseInt(document.getElementById('evento-cliente').value),
-                fecha: document.getElementById('evento-fecha').value,
-                hora: document.getElementById('evento-hora').value,
-                lugar: document.getElementById('evento-lugar').value,
-                costo: parseFloat(document.getElementById('evento-costo').value),
-                estado: document.getElementById('evento-estado').value
+                nombre,
+                clienteId,
+                fecha,
+                hora,
+                lugar,
+                costo,
+                estado
             };
-            
+
             eventos.push(evento);
             saveData();
-            
+
             e.target.reset();
             renderEventosTable();
             updateDashboard();
             updateEventoSelects();
-            
+
             if (calendar) {
                 calendar.addEvent({
                     id: evento.id,
@@ -613,29 +738,53 @@
                     backgroundColor: getEventColor(evento.estado)
                 });
             }
-            
+
             showToast('Evento registrado exitosamente');
         }
 
         function handleClienteSubmit(e) {
             e.preventDefault();
-            
+            const nombre = document.getElementById('cliente-nombre').value;
+            const telefono = document.getElementById('cliente-telefono').value;
+            const correo = document.getElementById('cliente-correo').value;
+            const direccion = document.getElementById('cliente-direccion').value;
+
+            if (editingClienteId) {
+                const idx = clientes.findIndex(c => c.id === editingClienteId);
+                if (idx !== -1) {
+                    clientes[idx].nombre = nombre;
+                    clientes[idx].telefono = telefono;
+                    clientes[idx].correo = correo;
+                    clientes[idx].direccion = direccion;
+                    saveData();
+                    renderClientesTable();
+                    updateClienteSelects();
+                    updateDashboard();
+                    showToast('Cliente actualizado exitosamente');
+                }
+                editingClienteId = null;
+                document.getElementById('cliente-submit-btn').textContent = 'Registrar Cliente';
+                document.getElementById('cliente-cancel-btn').classList.add('hidden');
+                e.target.reset();
+                return;
+            }
+
             const cliente = {
                 id: Date.now(),
-                nombre: document.getElementById('cliente-nombre').value,
-                telefono: document.getElementById('cliente-telefono').value,
-                correo: document.getElementById('cliente-correo').value,
-                direccion: document.getElementById('cliente-direccion').value
+                nombre,
+                telefono,
+                correo,
+                direccion
             };
-            
+
             clientes.push(cliente);
             saveData();
-            
+
             e.target.reset();
             renderClientesTable();
             updateClienteSelects();
             updateDashboard();
-            
+
             showToast('Cliente registrado exitosamente');
         }
 
@@ -705,6 +854,164 @@
             });
         }
 
+        function cancelEditarEvento() {
+            editingEventoId = null;
+            document.getElementById('evento-submit-btn').textContent = 'Registrar Evento';
+            document.getElementById('evento-cancel-btn').classList.add('hidden');
+            document.getElementById('evento-form').reset();
+        }
+
+        function cancelEditarCliente() {
+            editingClienteId = null;
+            document.getElementById('cliente-submit-btn').textContent = 'Registrar Cliente';
+            document.getElementById('cliente-cancel-btn').classList.add('hidden');
+            document.getElementById('cliente-form').reset();
+        }
+
+        // Send an abono notification via WhatsApp (opens wa.me or whatsapp://)
+        function sanitizePhone(ph) {
+            if (!ph) return null;
+            // remove non-digits and leading +
+            const digits = ph.toString().replace(/\D/g, '');
+            if (!digits) return null;
+            return digits;
+        }
+
+        function sendAbonoWhatsApp(abono, evento, cliente) {
+            try {
+                // compute saldo restante
+                const totalAbonado = abonos.filter(a => a.eventoId === evento.id).reduce((s, a) => s + Number(a.monto), 0);
+                const saldo = evento.costo - totalAbonado;
+
+                const name = cliente && cliente.nombre ? cliente.nombre : '';
+                const messageText = `Hola ${name},\n` +
+                    `Hemos registrado un abono para el evento "${evento.nombre}".\n` +
+                    `Folio: ${abono.folio}\n` +
+                    `Monto: $${Number(abono.monto).toFixed(2)}\n` +
+                    `Fecha: ${abono.fecha}\n` +
+                    `Método: ${abono.metodo}\n` +
+                    `Saldo restante: $${Number(saldo).toFixed(2)}\n\n` +
+                    `Gracias por preferirnos.`;
+
+                const encoded = encodeURIComponent(messageText);
+
+                // try to use customer's phone if available
+                const phoneRaw = cliente && cliente.telefono ? cliente.telefono : null;
+                const phone = sanitizePhone(phoneRaw);
+
+                if (phone && phone.length >= 6) {
+                    // open chat with specific number
+                    const url = `https://wa.me/${phone}?text=${encoded}`;
+                    window.open(url, '_blank');
+                    return;
+                }
+
+                // fallback: open WhatsApp web with text only
+                const webUrl = `https://wa.me/?text=${encoded}`;
+                window.open(webUrl, '_blank');
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo abrir WhatsApp', 'error');
+            }
+        }
+
+        // Create a simple receipt capture and open it for download (user can attach to WhatsApp manually)
+        function captureAbonoReceipt(abono, evento, cliente) {
+            // compute saldo restante using current abonos
+            const totalAbonado = abonos.filter(a => a.eventoId === evento.id).reduce((s, a) => s + Number(a.monto), 0);
+            const saldo = (evento.costo || 0) - totalAbonado;
+
+            const container = document.createElement('div');
+            container.style.width = '700px';
+            container.style.padding = '28px';
+            container.style.background = '#f8fafc';
+            container.style.color = '#0f172a';
+            container.style.fontFamily = "'Inter', Arial, sans-serif";
+            container.style.boxSizing = 'border-box';
+            container.innerHTML = `
+                <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+                    <img src="logo.jpg" style="width:86px;height:86px;object-fit:cover;border-radius:12px;border:1px solid rgba(0,0,0,0.06)"/>
+                    <div>
+                        <h1 style="margin:0;font-size:22px;color:#0b1220">Venezzia</h1>
+                        <div style="color:#475569;font-size:13px">Recibo de Abono</div>
+                    </div>
+                    <div style="margin-left:auto;text-align:right">
+                        <div style="font-size:12px;color:#94a3b8">Folio</div>
+                        <div style="font-weight:700;font-size:16px">${abono.folio}</div>
+                    </div>
+                </div>
+
+                <div style="background:#fff;padding:16px;border-radius:10px;border:1px solid rgba(2,6,23,0.04);box-shadow:0 4px 18px rgba(2,6,23,0.04)">
+                    <div style="display:flex;gap:24px;align-items:center;">
+                        <div style="flex:1">
+                            <div style="font-size:12px;color:#94a3b8">Cliente</div>
+                            <div style="font-weight:600;font-size:16px">${cliente ? cliente.nombre : 'N/A'}</div>
+                            <div style="font-size:13px;color:#64748b">${cliente ? cliente.telefono : ''}</div>
+                        </div>
+                        <div style="flex:1">
+                            <div style="font-size:12px;color:#94a3b8">Evento</div>
+                            <div style="font-weight:600;font-size:16px">${evento.nombre}</div>
+                            <div style="font-size:13px;color:#64748b">${evento.fecha} ${evento.hora}</div>
+                        </div>
+                        <div style="text-align:right">
+                            <div style="font-size:12px;color:#94a3b8">Método</div>
+                            <div style="font-weight:600;font-size:16px">${abono.metodo}</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:14px;border-top:1px dashed #e6eef8;padding-top:14px;display:flex;align-items:center;justify-content:space-between">
+                        <div>
+                            <div style="font-size:12px;color:#94a3b8">Fecha de Pago</div>
+                            <div style="font-weight:600">${abono.fecha}</div>
+                        </div>
+                        <div style="text-align:right">
+                            <div style="font-size:12px;color:#94a3b8">Monto Pagado</div>
+                            <div style="font-weight:800;font-size:20px;color:#059669">$${Number(abono.monto).toFixed(2)}</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+                        <div>
+                            <div style="font-size:12px;color:#94a3b8">Total Abonado</div>
+                            <div style="font-weight:600">$${Number(totalAbonado).toFixed(2)}</div>
+                        </div>
+                        <div style="text-align:right">
+                            <div style="font-size:12px;color:#94a3b8">Saldo Restante</div>
+                            <div style="font-weight:800;font-size:18px;color:#ef4444">$${Number(saldo).toFixed(2)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;font-size:12px;color:#64748b">Gracias por su pago. Conserve este recibo como comprobante.</div>
+            `;
+
+            document.body.appendChild(container);
+            html2canvas(container, { scale: 2 }).then(canvas => {
+                const dataUrl = canvas.toDataURL('image/png');
+                const w = window.open('', '_blank');
+                if (w) {
+                    const img = w.document.createElement('img');
+                    img.src = dataUrl;
+                    img.style.maxWidth = '100%';
+                    w.document.body.style.margin = '0';
+                    w.document.body.appendChild(img);
+                } else {
+                    const a = document.createElement('a');
+                    a.href = dataUrl;
+                    a.download = `${abono.folio}-recibo.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                }
+                container.remove();
+                showToast('Recibo listo — adjúntalo manualmente en WhatsApp si lo deseas');
+            }).catch(err => {
+                console.error(err);
+                container.remove();
+                showToast('Error generando recibo', 'error');
+            });
+        }
+
         function updateEventoSelects() {
             const select = document.getElementById('abono-evento');
             const currentValue = select.value;
@@ -723,11 +1030,19 @@
 
         function renderEventosTable() {
             const tbody = document.getElementById('eventos-tbody');
-            tbody.innerHTML = '';
-            
-            if (eventosTable) {
-                eventosTable.destroy();
+            const $table = $('#eventos-table');
+            // destroy existing DataTable instance if present to avoid duplicates
+            try {
+                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#eventos-table')) {
+                    $table.DataTable().clear().destroy();
+                } else if (eventosTable) {
+                    eventosTable.destroy();
+                }
+            } catch (err) {
+                console.warn('Error destroying eventos DataTable', err);
             }
+
+            tbody.innerHTML = '';
             
             eventos.forEach(evento => {
                 const cliente = clientes.find(c => c.id === evento.clienteId);
@@ -760,7 +1075,7 @@
                 tbody.appendChild(row);
             });
             
-            eventosTable = $('#eventos-table').DataTable({
+            eventosTable = $table.DataTable({
                 language: {
                     url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
                 },
@@ -770,11 +1085,18 @@
 
         function renderClientesTable() {
             const tbody = document.getElementById('clientes-tbody');
-            tbody.innerHTML = '';
-            
-            if (clientesTable) {
-                clientesTable.destroy();
+            const $table = $('#clientes-table');
+            try {
+                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#clientes-table')) {
+                    $table.DataTable().clear().destroy();
+                } else if (clientesTable) {
+                    clientesTable.destroy();
+                }
+            } catch (err) {
+                console.warn('Error destroying clientes DataTable', err);
             }
+
+            tbody.innerHTML = '';
             
             clientes.forEach(cliente => {
                 const eventosCliente = eventos.filter(e => e.clienteId === cliente.id);
@@ -806,7 +1128,7 @@
                 tbody.appendChild(row);
             });
             
-            clientesTable = $('#clientes-table').DataTable({
+            clientesTable = $table.DataTable({
                 language: {
                     url: '//cdn.datatables.net/plug-ins/1.13.7/i18n/es-ES.json'
                 },
@@ -866,16 +1188,20 @@
                         <div class="mt-3">
                             <p class="text-sm font-semibold mb-2">Historial de Abonos:</p>
                             <div class="space-y-2">
-                                ${eventAbonos.map(abono => `
-                                    <div class="flex justify-between items-center text-sm p-2 bg-blue-50 rounded">
-                                        <div>
-                                            <span class="font-medium">$${abono.monto.toFixed(2)}</span>
-                                            <span class="text-gray-600 ml-2">${abono.metodo}</span>
-                                            <span class="text-gray-500 ml-2">${abono.fecha}</span>
+                                    ${eventAbonos.map(abono => `
+                                        <div class="flex justify-between items-center text-sm p-2 bg-blue-50 rounded">
+                                            <div>
+                                                <span class="font-medium">$${abono.monto.toFixed(2)}</span>
+                                                <span class="text-gray-600 ml-2">${abono.metodo}</span>
+                                                <span class="text-gray-500 ml-2">${abono.fecha}</span>
+                                            </div>
+                                            <div class="flex items-center gap-3">
+                                                <span class="text-xs text-gray-500">Folio: ${abono.folio}</span>
+                                                <button onclick='sendAbonoWhatsApp(${JSON.stringify(abono)}, ${JSON.stringify(evento)}, ${JSON.stringify(cliente)})' class="text-green-600 hover:text-green-800 text-xs bg-white px-2 py-1 rounded border">Enviar WhatsApp</button>
+                                                <button onclick='captureAbonoReceipt(${JSON.stringify(abono)}, ${JSON.stringify(evento)}, ${JSON.stringify(cliente)})' class="text-blue-600 hover:text-blue-800 text-xs bg-white px-2 py-1 rounded border">Descargar recibo</button>
+                                            </div>
                                         </div>
-                                        <span class="text-xs text-gray-500">Folio: ${abono.folio}</span>
-                                    </div>
-                                `).join('')}
+                                    `).join('')}
                             </div>
                         </div>
                     ` : '<p class="text-sm text-gray-500 italic">Sin abonos registrados</p>'}
@@ -888,7 +1214,8 @@
         function editarEvento(id) {
             const evento = eventos.find(e => e.id === id);
             if (!evento) return;
-            
+
+            editingEventoId = id;
             document.getElementById('evento-nombre').value = evento.nombre;
             document.getElementById('evento-cliente').value = evento.clienteId;
             document.getElementById('evento-fecha').value = evento.fecha;
@@ -896,8 +1223,11 @@
             document.getElementById('evento-lugar').value = evento.lugar;
             document.getElementById('evento-costo').value = evento.costo;
             document.getElementById('evento-estado').value = evento.estado;
-            
-            eliminarEvento(id);
+
+            // switch submit button to update mode
+            document.getElementById('evento-submit-btn').textContent = 'Actualizar Evento';
+            document.getElementById('evento-cancel-btn').classList.remove('hidden');
+
             showSection('eventos');
             showToast('Evento cargado para edición', 'success');
         }
@@ -911,23 +1241,29 @@
             updateEventoSelects();
             
             if (calendar) {
-                const event = calendar.getEventById(id);
+                const event = calendar.getEventById(String(id)) || calendar.getEventById(id);
                 if (event) event.remove();
             }
-            
+
+            // if we were editing this event, cancel edit state
+            if (editingEventoId === id) cancelEditarEvento();
+
             showToast('Evento eliminado exitosamente');
         }
 
         function editarCliente(id) {
             const cliente = clientes.find(c => c.id === id);
             if (!cliente) return;
-            
+
+            editingClienteId = id;
             document.getElementById('cliente-nombre').value = cliente.nombre;
             document.getElementById('cliente-telefono').value = cliente.telefono;
             document.getElementById('cliente-correo').value = cliente.correo;
             document.getElementById('cliente-direccion').value = cliente.direccion;
-            
-            eliminarCliente(id);
+
+            document.getElementById('cliente-submit-btn').textContent = 'Actualizar Cliente';
+            document.getElementById('cliente-cancel-btn').classList.remove('hidden');
+
             showSection('clientes');
             showToast('Cliente cargado para edición', 'success');
         }
@@ -945,6 +1281,9 @@
             updateClienteSelects();
             updateDashboard();
             
+            // if we were editing this client, cancel edit state
+            if (editingClienteId === id) cancelEditarCliente();
+
             showToast('Cliente eliminado exitosamente');
         }
 
